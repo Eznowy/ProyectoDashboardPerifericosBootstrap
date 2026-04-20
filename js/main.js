@@ -1,23 +1,93 @@
 const ANALYTICS_API = 'http://localhost:8104';
 const ACCESS_API = 'http://localhost:8103';
 const REFRESH_INTERVAL = 15000;
+const USE_MOCK_DATA = true;
 
 let charts = {};
 
+const MOCK_DATA = {
+  'resumen-general': {
+    total: 1247,
+    tasa_reconocimiento: 0.85,
+    tasa_intrusos: 0.15
+  },
+  'actividad-diaria': {
+    dias: {
+      '2026-04-14': 145,
+      '2026-04-15': 189,
+      '2026-04-16': 210,
+      '2026-04-17': 178,
+      '2026-04-18': 225,
+      '2026-04-19': 198,
+      '2026-04-20': 102
+    }
+  },
+  'horas-pico': {
+    horas: {
+      '6': 12,
+      '7': 28,
+      '8': 67,
+      '9': 89,
+      '10': 102,
+      '11': 95,
+      '12': 78,
+      '13': 65,
+      '14': 88,
+      '15': 112,
+      '16': 98,
+      '17': 76,
+      '18': 54,
+      '19': 32,
+      '20': 18
+    }
+  },
+  'usuarios-top': {
+    usuarios: {
+      'Juan Pérez': 89,
+      'María García': 76,
+      'Carlos López': 65,
+      'Ana Martínez': 54,
+      'Pedro Sánchez': 43,
+      'Laura Rodríguez': 38,
+      'Jorge Torres': 29,
+      'Sofia Vargas': 24
+    }
+  }
+};
+
 async function fetchAPI(url) {
+  if (USE_MOCK_DATA) {
+    console.log('📊 Usando datos ficticios');
+    return getMockData(url);
+  }
+  
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return await response.json();
   } catch (error) {
-    console.error(`Error: ${url}`, error);
-    return null;
+    console.warn(`API no disponible, usando datos ficticios: ${url}`);
+    return getMockData(url);
   }
 }
 
+function getMockData(url) {
+  if (url.includes('resumen-general')) return MOCK_DATA['resumen-general'];
+  if (url.includes('actividad-diaria')) return MOCK_DATA['actividad-diaria'];
+  if (url.includes('horas-pico')) return MOCK_DATA['horas-pico'];
+  if (url.includes('usuarios-top')) return MOCK_DATA['usuarios-top'];
+  return null;
+}
+
 async function checkHealth() {
-  const health = await fetchAPI(`${ACCESS_API}/api/health`);
   const badge = document.getElementById('healthBadge');
+  if (USE_MOCK_DATA) {
+    badge.className = 'badge bg-info me-3';
+    badge.innerHTML = '<i class="bi bi-circle-fill me-1"></i> Modo Demo';
+    return;
+  }
+  
+  const health = await fetchAPI(`${ACCESS_API}/api/health`);
   if (health) {
     badge.className = 'badge bg-success me-3';
     badge.innerHTML = '<i class="bi bi-circle-fill me-1"></i> Online';
@@ -30,7 +100,7 @@ async function checkHealth() {
 async function loadResumenGeneral() {
   const data = await fetchAPI(`${ANALYTICS_API}/kpi/resumen-general`);
   if (data) {
-    document.getElementById('kpiTotal').textContent = data.total || 0;
+    document.getElementById('kpiTotal').textContent = data.total?.toLocaleString() || '0';
     
     const tasaReconocimiento = (data.tasa_reconocimiento || 0) * 100;
     const tasaIntrusos = (data.tasa_intrusos || 0) * 100;
@@ -49,11 +119,11 @@ async function loadResumenGeneral() {
 async function loadActividadDiaria() {
   const data = await fetchAPI(`${ANALYTICS_API}/kpi/actividad-diaria`);
   if (data && data.dias) {
-    const dias = Object.keys(data.dias).sort().slice(-7);
+    const dias = Object.keys(data.dias).sort();
     const valores = dias.map(d => data.dias[d]);
     
     const ultimoDia = dias[dias.length - 1];
-    document.getElementById('kpiAccesosHoy').textContent = data.dias[ultimoDia] || 0;
+    document.getElementById('kpiAccesosHoy').textContent = data.dias[ultimoDia]?.toLocaleString() || '0';
     
     updateLineChart(dias, valores);
     updatePolarChart(dias, valores);
@@ -97,7 +167,7 @@ function updateColumnChart(labels, data) {
       datasets: [{
         label: 'Accesos por Hora',
         data: data,
-        backgroundColor: 'rgba(79, 70, 229, 0.7)',
+        backgroundColor: labels.map((_, i) => `hsl(${220 + i * 15}, 70%, 60%)`),
         borderColor: '#4f46e5',
         borderWidth: 1,
         borderRadius: 6
@@ -126,11 +196,13 @@ function updateLineChart(labels, data) {
         label: 'Accesos por Día',
         data: data,
         borderColor: '#22c55e',
-        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+        backgroundColor: 'rgba(34, 197, 94, 0.15)',
         fill: true,
         tension: 0.4,
-        pointRadius: 5,
-        pointBackgroundColor: '#22c55e'
+        pointRadius: 6,
+        pointBackgroundColor: '#22c55e',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2
       }]
     },
     options: {
@@ -161,7 +233,7 @@ function updateDonutChart(reconocimiento, intrusos) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '60%',
+      cutout: '65%',
       plugins: {
         legend: { position: 'bottom' }
       }
@@ -208,13 +280,13 @@ function updatePolarChart(labels, data) {
         label: 'Actividad',
         data: data,
         backgroundColor: [
-          'rgba(79, 70, 229, 0.5)',
-          'rgba(34, 197, 94, 0.5)',
-          'rgba(14, 165, 233, 0.5)',
-          'rgba(245, 158, 11, 0.5)',
-          'rgba(239, 68, 68, 0.5)',
-          'rgba(100, 116, 139, 0.5)',
-          'rgba(168, 85, 247, 0.5)'
+          'rgba(79, 70, 229, 0.6)',
+          'rgba(34, 197, 94, 0.6)',
+          'rgba(14, 165, 233, 0.6)',
+          'rgba(245, 158, 11, 0.6)',
+          'rgba(239, 68, 68, 0.6)',
+          'rgba(100, 116, 139, 0.6)',
+          'rgba(168, 85, 247, 0.6)'
         ],
         borderWidth: 1
       }]
@@ -241,12 +313,13 @@ function updateRadarChart(data) {
     data: {
       labels: ['Reconocimiento', 'Intrusos', 'Accesos', 'Tiempo Real', 'Eficiencia'],
       datasets: [{
-        label: 'Métricas',
-        data: [tasaReconocimiento, tasaIntrusos, data.total || 0, 85, 90],
-        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+        label: 'Métricas del Sistema',
+        data: [tasaReconocimiento, tasaIntrusos, 75, 88, 92],
+        backgroundColor: 'rgba(79, 70, 229, 0.25)',
         borderColor: '#4f46e5',
         borderWidth: 2,
-        pointBackgroundColor: '#4f46e5'
+        pointBackgroundColor: '#4f46e5',
+        pointRadius: 4
       }]
     },
     options: {
@@ -255,7 +328,10 @@ function updateRadarChart(data) {
       scales: {
         r: {
           beginAtZero: true,
-          max: 100
+          max: 100,
+          ticks: {
+            stepSize: 20
+          }
         }
       }
     }
@@ -268,15 +344,18 @@ function updateUsuariosTable(usuarios) {
   
   tbody.innerHTML = usuarios.map(([nombre, count], index) => {
     const porcentaje = ((count / maxAccesos) * 100).toFixed(1);
+    const colors = ['bg-primary', 'bg-success', 'bg-info', 'bg-warning', 'bg-danger'];
     return `
       <tr>
         <td>${index + 1}</td>
-        <td><span class="badge bg-primary">${nombre}</span></td>
-        <td>${count}</td>
+        <td><span class="badge ${colors[index % colors.length]}">${nombre}</span></td>
+        <td><strong>${count}</strong></td>
         <td>
-          <div class="progress" style="height: 8px; width: 80px;">
-            <div class="progress-bar bg-success" style="width: ${porcentaje}%"></div>
+          <div class="d-flex align-items-center">
+            <div class="progress flex-grow-1 me-2" style="height: 10px; width: 100px;">
+              <div class="progress-bar bg-success" style="width: ${porcentaje}%"></div>
           </div>
+          <small class="text-muted">${porcentaje}%</small>
         </td>
       </tr>
     `;
@@ -287,7 +366,7 @@ function updateTimestamp() {
   const now = new Date();
   const time = now.toLocaleString('es-PE', { 
     year: 'numeric', month: 'short', day: 'numeric',
-    hour: '2-digit', minute: '2-digit'
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
   });
   document.getElementById('lastUpdate').textContent = `Actualizado: ${time}`;
 }
@@ -304,8 +383,12 @@ async function loadAllData() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  console.log('🚀 Dashboard PDP - Cargando datos de ejemplo...');
   loadAllData();
-  setInterval(loadAllData, REFRESH_INTERVAL);
+  
+  if (!USE_MOCK_DATA) {
+    setInterval(loadAllData, REFRESH_INTERVAL);
+  }
   
   document.getElementById('refreshBtn').addEventListener('click', () => {
     loadAllData();
