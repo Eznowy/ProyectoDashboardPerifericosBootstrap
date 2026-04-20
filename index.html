@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PDP - Seguridad Biométrica</title>
+  <title>PDP - Dashboard Biométrico</title>
   
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -11,9 +11,9 @@
 </head>
 <body>
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
     <div class="container-fluid">
-      <button class="btn btn-light me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+      <button class="btn btn-dark me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
         <i class="bi bi-list"></i>
       </button>
       <a class="navbar-brand" href="#">
@@ -21,9 +21,9 @@
       </a>
       <div class="d-flex align-items-center">
         <span class="badge bg-success me-3" id="healthBadge">
-          <i class="bi bi-circle-fill me-1"></i> Sistema Activo
+          <i class="bi bi-circle-fill me-1"></i> Online
         </span>
-        <button class="btn btn-outline-light" id="refreshBtn">
+        <button class="btn btn-outline-light" id="refreshBtn" title="Actualizar">
           <i class="bi bi-arrow-clockwise"></i>
         </button>
       </div>
@@ -64,13 +64,22 @@
 
   <!-- Main Content -->
   <main class="container-fluid pt-4 mt-5">
-    <!-- Fila KPIs Resumen Rápido -->
+    <!-- Título -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h3><i class="bi bi-graph-up-arrow me-2"></i>Dashboard de Métricas</h3>
+        <p class="text-muted">Análisis en tiempo real del sistema de reconocimiento facial</p>
+      </div>
+    </div>
+
+    <!-- Fila 1: KPIs Principales (4 columnas) -->
     <div class="row mb-4">
       <div class="col-md-3">
         <div class="card border-0 shadow-sm h-100">
           <div class="card-body text-center">
             <h6 class="text-muted mb-2">Total Accesos</h6>
-            <h2 class="mb-0 fw-bold" id="kpiTotal">-</h2>
+            <h2 class="mb-0 fw-bold text-primary" id="kpiTotal">-</h2>
+            <small class="text-muted" id="lastUpdate"></small>
           </div>
         </div>
       </div>
@@ -79,7 +88,7 @@
           <div class="card-body text-center">
             <h6 class="text-muted mb-2">Tasa Reconocimiento</h6>
             <h2 class="mb-0 fw-bold text-success" id="kpiTasaReconocimiento">-</h2>
-            <div class="progress mt-2" style="height: 8px;">
+            <div class="progress mt-2" style="height: 10px;">
               <div class="progress-bar bg-success" id="progressReconocimiento" role="progressbar"></div>
             </div>
           </div>
@@ -90,7 +99,7 @@
           <div class="card-body text-center">
             <h6 class="text-muted mb-2">Tasa Intrusos</h6>
             <h2 class="mb-0 fw-bold text-danger" id="kpiTasaIntrusos">-</h2>
-            <div class="progress mt-2" style="height: 8px;">
+            <div class="progress mt-2" style="height: 10px;">
               <div class="progress-bar bg-danger" id="progressIntrusos" role="progressbar"></div>
             </div>
           </div>
@@ -99,58 +108,107 @@
       <div class="col-md-3">
         <div class="card border-0 shadow-sm h-100">
           <div class="card-body text-center">
-            <h6 class="text-muted mb-2">Última Actualización</h6>
-            <h6 class="mb-0" id="lastUpdate">-</h6>
-            <small class="text-muted" id="loadingIndicator">
-              <i class="bi bi-arrow-clockwise spin"></i> Actualizando...
-            </small>
+            <h6 class="text-muted mb-2">Accesos Hoy</h6>
+            <h2 class="mb-0 fw-bold text-info" id="kpiAccesosHoy">-</h2>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Fila Gráficas -->
+    <!-- Fila 2: Gráficos Principales -->
     <div class="row mb-4">
-      <!-- Horas Pico -->
+      <!-- Column Chart - Horas Pico -->
       <div class="col-md-6">
         <div class="card border-0 shadow-sm">
           <div class="card-header bg-white border-0">
-            <h5 class="mb-0"><i class="bi bi-clock me-2"></i>Horas Pico</h5>
+            <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Column Chart - Horas Pico</h5>
           </div>
           <div class="card-body">
-            <canvas id="chartHorasPico"></canvas>
-            <div id="horasPicoList" class="mt-3"></div>
+            <canvas id="chartColumnHorasPico"></canvas>
           </div>
         </div>
       </div>
-      <!-- Actividad Diaria -->
+
+      <!-- Line Chart - Actividad Diaria -->
       <div class="col-md-6">
         <div class="card border-0 shadow-sm">
           <div class="card-header bg-white border-0">
-            <h5 class="mb-0"><i class="bi bi-calendar-range me-2"></i>Actividad Diaria</h5>
+            <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Line Chart - Actividad Diaria</h5>
           </div>
           <div class="card-body">
-            <canvas id="chartActividadDiaria"></canvas>
+            <canvas id="chartLineActividad"></canvas>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Fila Tablas -->
-    <div class="row">
-      <!-- Usuarios Top -->
+    <!-- Fila 3: GráficosDonut/Pie -->
+    <div class="row mb-4">
+      <!-- Donut Chart - Distribución -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0">
+            <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Donut Chart - Distribución</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="chartDonutDistribucion"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie Chart - Usuarios -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0">
+            <h5 class="mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Pie Chart - Usuarios</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="chartPieUsuarios"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Polar Area Chart - activity -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0">
+            <h5 class="mb-0"><i class="bi bi-disc me-2"></i>Polar Chart - Actividad</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="chartPolarActividad"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila 4: Radar/Spider + Tabla -->
+    <div class="row mb-4">
+      <!-- Radar/Spider Chart -->
       <div class="col-md-6">
         <div class="card border-0 shadow-sm">
           <div class="card-header bg-white border-0">
-            <h5 class="mb-0"><i class="bi bi-people me-2"></i>Usuarios Frecuentes</h5>
+            <h5 class="mb-0"><i class="bi bi Radar-chart me-2"></i>Radar/Spider Chart - Métricas</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="chartRadarMetricas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Usuarios -->
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0">
+            <h5 class="mb-0"><i class="bi bi-people me-2"></i>Top Usuarios - Tabla</h5>
           </div>
           <div class="card-body p-0">
-            <table class="table table-hover mb-0" id="usuariosTopTable">
+            <table class="table table-hover mb-0" id="usuariosTable">
               <thead class="table-light">
                 <tr>
+                  <th>#</th>
                   <th>Usuario</th>
                   <th>Accesos</th>
-                  <th>Barra</th>
+                  <th>%</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -158,42 +216,60 @@
           </div>
         </div>
       </div>
-      <!-- Estado Servicios -->
-      <div class="col-md-6">
+    </div>
+
+    <!-- Fila 5: Estado Servicios -->
+    <div class="row">
+      <div class="col-12">
         <div class="card border-0 shadow-sm">
           <div class="card-header bg-white border-0">
-            <h5 class="mb-0"><i class="bi bi-server me-2"></i>Estado Servicios</h5>
+            <h5 class="mb-0"><i class="bi bi-server me-2"></i>Estado de Servicios</h5>
           </div>
           <div class="card-body">
-            <table class="table" id="servicesStatusTable">
-              <tbody>
-                <tr>
-                  <td><i class="bi bi-hdd-network text-success"></i> Gateway</td>
-                  <td><span class="badge bg-success">8002</span></td>
-                  <td><span class="badge bg-success">Activo</span></td>
-                </tr>
-                <tr>
-                  <td><i class="bi bi-person-check text-success"></i> Access Service</td>
-                  <td><span class="badge bg-info">8103</span></td>
-                  <td><span class="badge bg-success">Activo</span></td>
-                </tr>
-                <tr>
-                  <td><i class="bi bi-eye text-success"></i> Recognition</td>
-                  <td><span class="badge bg-info">8101</span></td>
-                  <td><span class="badge bg-success">Activo</span></td>
-                </tr>
-                <tr>
-                  <td><i class="bi bi-shield-lock text-success"></i> Auth Service</td>
-                  <td><span class="badge bg-info">8102</span></td>
-                  <td><span class="badge bg-success">Activo</span></td>
-                </tr>
-                <tr>
-                  <td><i class="bi bi-database text-success"></i> Analytics</td>
-                  <td><span class="badge bg-info">8104</span></td>
-                  <td><span class="badge bg-success">Activo</span></td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="row">
+              <div class="col-md-2">
+                <div class="text-center">
+                  <i class="bi bi-hdd-network fs-4 text-success"></i>
+                  <p class="mb-0">Gateway</p>
+                  <span class="badge bg-success">8002</span>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="text-center">
+                  <i class="bi bi-person-check fs-4 text-success"></i>
+                  <p class="mb-0">Access</p>
+                  <span class="badge bg-info">8103</span>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="text-center">
+                  <i class="bi bi-eye fs-4 text-success"></i>
+                  <p class="mb-0">Recognition</p>
+                  <span class="badge bg-info">8101</span>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="text-center">
+                  <i class="bi bi-shield-lock fs-4 text-success"></i>
+                  <p class="mb-0">Auth</p>
+                  <span class="badge bg-info">8102</span>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="text-center">
+                  <i class="bi bi-bar-chart-line fs-4 text-success"></i>
+                  <p class="mb-0">Analytics</p>
+                  <span class="badge bg-info">8104</span>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="text-center">
+                  <i class="bi bi-database fs-4 text-success"></i>
+                  <p class="mb-0">PostgreSQL</p>
+                  <span class="badge bg-info">5434</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

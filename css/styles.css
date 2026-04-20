@@ -1,5 +1,14 @@
+:root {
+  --primary: #4f46e5;
+  --secondary: #64748b;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #0ea5e9;
+}
+
 body {
-  background-color: #f8f9fa;
+  background-color: #f8fafc;
   padding-top: 56px;
 }
 
@@ -12,55 +21,60 @@ body {
 }
 
 .card {
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  transition: box-shadow 0.3s ease;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .card:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
 }
 
-.card-img-top {
-  height: 140px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.progress {
+  border-radius: 10px;
 }
 
-.card-footer {
-  background-color: transparent;
+.progress-bar {
+  border-radius: 10px;
+}
+
+.canvas-container {
+  position: relative;
+  height: 250px;
+}
+
+h2.fw-bold {
+  font-size: 2.5rem;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
 }
 
 .table-hover tbody tr:hover {
-  background-color: #f1f3f5;
-}
-
-.badge {
-  font-size: 0.85em;
-  padding: 0.4em 0.7em;
-}
-
-.form-check-input:checked {
-  background-color: #0d6efd;
-  border-color: #0d6efd;
-}
-
-.offcanvas-body .nav-link {
-  padding: 0.75rem 1rem;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-}
-
-.offcanvas-body .nav-link:hover {
-  background-color: rgba(255,255,255,0.1);
-}
-
-.offcanvas-body .nav-link.active {
-  background-color: rgba(255,255,255,0.2);
+  background-color: #f1f5f9;
 }
 
 main {
   padding-bottom: 2rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+}
+
+.offcanvas-body .nav-link {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.offcanvas-body .nav-link:hover,
+.offcanvas-body .nav-link.active {
+  background-color: rgba(255,255,255,0.15);
 }
