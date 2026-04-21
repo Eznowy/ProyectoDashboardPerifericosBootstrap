@@ -1,5 +1,5 @@
 const ANALYTICS_API = 'http://localhost:8104';
-const ACCESS_API = 'http://localhost:8103';
+//const ACCESS_API = 'http://localhost:8103';
 const REFRESH_INTERVAL = 15000;
 
 let charts = {};
